@@ -8,3 +8,16 @@ export interface AuthOptions {
     email: string
     password: string
 }
+
+export interface GoogleUser {
+    name: string;
+    email: string;
+    picture: string;
+    given_name: string;
+    family_name: string;
+    exp: number;
+    iat: number;
+    jti: string;
+    sub: string;
+}
+

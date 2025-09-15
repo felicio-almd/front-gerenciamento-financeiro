@@ -16,6 +16,41 @@
       <v-card-subtitle class="mb-6">
         Por favor, entre com suas credenciais.
       </v-card-subtitle>
+
+      <div class="mb-6">
+        <!-- <v-btn
+          @click="handleGoogleLogin"
+          :loading="loadingGoogle"
+          color="white"
+          size="large"
+          variant="outlined"
+          block
+          class="mb-3 text-grey-darken-2"
+        >
+          <v-icon left class="mr-2">mdi-google</v-icon>
+          Entrar com Google
+        </v-btn> -->
+          <GoogleLogin  
+          :callback="handleGoogleLogin"
+          />
+
+        <v-btn
+          @click=""
+          :loading="loadingGithub"
+          color="grey-darken-4"
+          size="default" 
+          variant="elevated"
+          class="mb-4"
+        >
+          <v-icon left class="mr-2">mdi-github</v-icon>
+          Entrar com GitHub
+        </v-btn>
+
+        <!-- Divider -->
+        <v-divider class="my-4">
+          <span class="text-grey">ou</span>
+        </v-divider>
+      </div>
       
       <v-form
         v-model="isFormValid"
@@ -66,6 +101,7 @@
           Entrar
         </v-btn>
       </v-form>
+      <v-alert v-if="errorGoogle" type="error" class="mt-4">{{ errorGoogle }}</v-alert>
     </v-card>
   </v-sheet>
   <Footer />
@@ -91,13 +127,16 @@
 
 <script lang="ts" setup>
 import Footer from '@/components/Footer.vue';
-import { ref, computed } from 'vue';
+import { ref, computed, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 import { useLogin } from '@/composables/login';
+import { GoogleLogin, googleOneTap, type CallbackTypes } from 'vue3-google-login';
+import { useSocialAuth } from '@/composables/socialAuth';
 
 const email = ref<string>('');
 const password = ref<string>('');
 const isFormValid = ref<boolean>(false);
+const loadingGithub = ref<boolean>(false);
 const router = useRouter();
 
 const { login, loading  } = useLogin({
@@ -127,6 +166,54 @@ const handleLogin = async (): Promise<void> => {
     errorMessage.value = 'Verifique suas credenciais.';
   }
 }
+
+const { loginWithGoogle, error: errorGoogle } = useSocialAuth();
+
+const handleGoogleLogin: CallbackTypes.CredentialCallback = async (response) => {
+  console.log(response)
+  if (response.credential){
+    try {
+      await loginWithGoogle(response.credential);
+      router.push('/');
+    } catch (e) {
+      console.error("Falha no login com Google:", errorGoogle?.value);
+    }
+  } else {
+    console.error("Nenhuma credencial enviada pelo google.");
+  } 
+};
+
+onMounted(() => {
+  googleOneTap({ autoLogin: true })
+    .then((response) => {
+      console.log("Handle the response", response)
+    })
+    .catch((error) => {
+      console.log("Handle the error", error)
+    })
+})
+
+// const handleGithubLogin = async (): Promise<void> => {
+//   loadingGithub.value = true;
+//   try {
+//     // Implementar lógica de login com GitHub aqui
+//     // Exemplo usando OAuth ou biblioteca específica
+//     console.log('Login com GitHub iniciado...');
+    
+//     // Simular delay da API
+//     await new Promise(resolve => setTimeout(resolve, 1500));
+    
+//     // Redirecionar após sucesso
+//     router.push('/');
+//   } catch (error) {
+//     showError.value = true;
+//     errorMessage.value = 'Erro ao fazer login com GitHub';
+//     console.error('Erro no login GitHub:', error);
+//   } finally {
+//     loadingGithub.value = false;
+//   }
+
+// }
 </script>
 
 <style scoped>
