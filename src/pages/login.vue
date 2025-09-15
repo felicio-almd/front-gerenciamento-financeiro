@@ -170,7 +170,6 @@ const handleLogin = async (): Promise<void> => {
 const { loginWithGoogle, error: errorGoogle } = useSocialAuth();
 
 const handleGoogleLogin: CallbackTypes.CredentialCallback = async (response) => {
-  console.log(response)
   if (response.credential){
     try {
       await loginWithGoogle(response.credential);
@@ -186,10 +185,10 @@ const handleGoogleLogin: CallbackTypes.CredentialCallback = async (response) => 
 onMounted(() => {
   googleOneTap({ autoLogin: true })
     .then((response) => {
-      console.log("Handle the response", response)
+      // console.log("Handle the response", response)
     })
     .catch((error) => {
-      console.log("Handle the error", error)
+      // console.log("Handle the error", error)
     })
 })
 

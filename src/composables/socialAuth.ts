@@ -30,7 +30,6 @@ export const useSocialAuth = () => {
 
             if (response.status === 200) {
                 const { access_token, user } = response.data;
-                console.log(response.data)
 
                 localStorage.setItem('access_token', access_token);
                 setUser(user);
