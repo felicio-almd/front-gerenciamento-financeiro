@@ -59,6 +59,8 @@ router.beforeEach(async (to) => {
   const auth = useAuthStore()
   if (to.meta.requiresAuth && !auth.isLogged) {
     return '/login'
+  } if (to.name === 'Login' || to.name === 'Register' && auth.isLogged) {
+    return '/';
   }
 
 })
